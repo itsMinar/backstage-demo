@@ -1,4 +1,4 @@
-import { GithubAuth } from '@backstage/core-app-api';
+import { GithubAuth, GitlabAuth } from '@backstage/core-app-api';
 import { SignInPage } from '@backstage/core-components';
 import {
   ApiBlueprint,
@@ -36,6 +36,36 @@ const githubAuth = ApiBlueprint.make({
     }),
 });
 
+// The built-in GitLab auth only requests `read_user`. Catalog import and the
+// Scaffolder act as the signed-in user, and ScmAuth asks for these exact scopes
+// (including `api` for opening merge requests), so request them at sign-in.
+const gitlabAuth = ApiBlueprint.make({
+  name: 'gitlab-auth',
+  params: defineParams =>
+    defineParams({
+      api: gitlabAuthApiRef,
+      deps: {
+        discoveryApi: coreApis.discovery,
+        oauthRequestApi: coreApis.internal.oauthRequest,
+        configApi: coreApis.config,
+      },
+      factory: ({ discoveryApi, oauthRequestApi, configApi }) =>
+        GitlabAuth.create({
+          configApi,
+          discoveryApi,
+          oauthRequestApi,
+          defaultScopes: [
+            'read_user',
+            'read_api',
+            'read_repository',
+            'write_repository',
+            'api',
+          ],
+          environment: configApi.getOptionalString('auth.environment'),
+        }),
+    }),
+});
+
 const signInPage = SignInPageBlueprint.make({
   params: {
     loader: async () => props =>
@@ -50,15 +80,22 @@ const signInPage = SignInPageBlueprint.make({
               message: 'Sign in using GitHub',
               apiRef: githubAuthApiRef,
             },
+            {
+              id: 'gitlab-auth-provider',
+              title: 'GitLab',
+              message: 'Sign in using GitLab',
+              apiRef: gitlabAuthApiRef,
+            },
           ]}
         />
       ),
   },
 });
 
-// The default ScmAuth only handles github.com. This registers the GitHub auth
-// provider for every host in `integrations.github` as well, which is required
-// for GitHub Enterprise hosts.
+// The default ScmAuth only handles github.com and gitlab.com. This registers the
+// GitHub and GitLab auth providers for every host in `integrations.github` and
+// `integrations.gitlab` as well, which is required for GitHub Enterprise and
+// self-hosted GitLab.
 const scmAuth = ApiBlueprint.make({
   name: 'scm-auth',
   params: defineParams =>
@@ -72,16 +109,20 @@ const scmAuth = ApiBlueprint.make({
         bitbucket: bitbucketAuthApiRef,
       },
       factory: ({ config, github, gitlab, azure, bitbucket }) => {
-        const githubHosts = (
-          config.getOptionalConfigArray('integrations.github') ?? []
-        )
-          .map(integration => integration.getString('host'))
-          .filter(host => host !== 'github.com');
+        const hostsOf = (key: string, defaultHost: string) =>
+          (config.getOptionalConfigArray(key) ?? [])
+            .map(integration => integration.getString('host'))
+            .filter(host => host !== defaultHost);
 
         return ScmAuth.merge(
           ScmAuth.forGithub(github),
-          ...githubHosts.map(host => ScmAuth.forGithub(github, { host })),
+          ...hostsOf('integrations.github', 'github.com').map(host =>
+            ScmAuth.forGithub(github, { host }),
+          ),
           ScmAuth.forGitlab(gitlab),
+          ...hostsOf('integrations.gitlab', 'gitlab.com').map(host =>
+            ScmAuth.forGitlab(gitlab, { host }),
+          ),
           ScmAuth.forAzure(azure),
           ScmAuth.forBitbucket(bitbucket),
         );
@@ -89,7 +130,7 @@ const scmAuth = ApiBlueprint.make({
     }),
 });
 
-export const githubModule = createFrontendModule({
+export const authModule = createFrontendModule({
   pluginId: 'app',
-  extensions: [githubAuth, scmAuth, signInPage],
+  extensions: [githubAuth, gitlabAuth, scmAuth, signInPage],
 });

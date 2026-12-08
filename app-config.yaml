@@ -135,11 +135,19 @@ integrations:
     - host: github.com
       # This is a Personal Access Token or PAT from GitHub. You can find out how to generate this token, and more information
       # about setting up the GitHub integration here: https://backstage.io/docs/integrations/github/locations#configuration
-      token: ${GITHUB_TOKEN}
+      token: ${GITHUB_TOKEN:-}
     ### Example for how to add your GitHub Enterprise instance using the API:
     # - host: ghe.example.net
     #   apiBaseUrl: https://ghe.example.net/api/v3
     #   token: ${GHE_TOKEN}
+  gitlab:
+    # Self-hosted GitLab. `token` is a personal access token with the `api` scope;
+    # see https://backstage.io/docs/integrations/gitlab/locations#configuration
+    - host: gitlab.khansoft.com.bd
+      # Self-hosted instances need these explicitly (only gitlab.com has defaults)
+      apiBaseUrl: https://gitlab.khansoft.com.bd/api/v4
+      baseUrl: https://gitlab.khansoft.com.bd
+      token: ${GITLAB_TOKEN:-}
 
 proxy:
   ### Example for how to add a proxy endpoint for the frontend.
@@ -171,8 +179,23 @@ auth:
     # `enterpriseInstanceUrl: https://ghe.example.net` below.
     github:
       development:
-        clientId: ${AUTH_GITHUB_CLIENT_ID}
-        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+        clientId: ${AUTH_GITHUB_CLIENT_ID:-}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET:-}
+        signIn:
+          resolvers:
+            - resolver: usernameMatchingUserEntityName
+    # GitLab OAuth for the GitLab sign-in option. Create an application on GitLab
+    # and export AUTH_GITLAB_CLIENT_ID and AUTH_GITLAB_CLIENT_SECRET (see README).
+    gitlab:
+      development:
+        clientId: ${AUTH_GITLAB_CLIENT_ID:-}
+        clientSecret: ${AUTH_GITLAB_CLIENT_SECRET:-}
+        audience: https://gitlab.khansoft.com.bd
+        # The server's nginx protects /oauth/ with HTTP Basic auth; the backend
+        # sends these on the token request. Leave empty if not needed.
+        basicAuth:
+          username: ${GITLAB_BASIC_AUTH_USER:-}
+          password: ${GITLAB_BASIC_AUTH_PASSWORD:-}
         signIn:
           resolvers:
             - resolver: usernameMatchingUserEntityName

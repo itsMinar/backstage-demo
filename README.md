@@ -45,17 +45,17 @@ works until you provide your own credentials:
 2. **Create a personal access token** (Settings → Developer settings → Personal
    access tokens) with the `repo` scope (add `workflow` to let the Scaffolder
    publish workflow files). It is used by the catalog and the Scaffolder.
-3. **Export the credentials** in the shell that runs the app:
+3. **Export the credentials** in the shell that runs the app. The easiest way is
+   to copy [`.env.example`](./.env.example) (it lists every variable for GitHub,
+   GitLab, Kubernetes and production), fill it in, and load it:
 
    ```sh
-   export AUTH_GITHUB_CLIENT_ID=<client id>
-   export AUTH_GITHUB_CLIENT_SECRET=<client secret>
-   export GITHUB_TOKEN=<personal access token>
-   yarn start
+   cp .env.example .env   # then edit .env
+   source .env && yarn start
    ```
 
-   Or put the same values in `app-config.local.yaml` (git-ignored) instead of
-   environment variables.
+   `.env` is git-ignored. Or put the same values in `app-config.local.yaml`
+   (also git-ignored) instead of environment variables.
 
 4. **Sign in with GitHub** on the starting page. Sign-in uses the
    `usernameMatchingUserEntityName` resolver: your GitHub username must match
@@ -87,11 +87,71 @@ works until you provide your own credentials:
 For **GitHub Enterprise**, add an `integrations.github` entry with `host` and
 `apiBaseUrl`, and set `enterpriseInstanceUrl` under
 `auth.providers.github.development` (templates for both are commented in
-`app-config.yaml`). The `scm-auth` override in `packages/app/src/modules/github`
-registers GitHub auth for every host in `integrations.github`.
+`app-config.yaml`). The `scm-auth` override in `packages/app/src/modules/auth`
+registers GitHub and GitLab auth for every host in `integrations.github` and
+`integrations.gitlab`.
 
-The sign-in page itself is defined in `packages/app/src/modules/github`; remove
-the GitHub entry from its `providers` list to go back to Guest only.
+The sign-in page itself is defined in `packages/app/src/modules/auth`; remove
+a provider from its `providers` list to hide it.
+
+## Using GitLab
+
+GitLab is configured for the self-hosted instance `gitlab.khansoft.com.bd`:
+sign-in, **Register Existing Component**, and the Scaffolder's `publish:gitlab`
+and `publish:gitlab:merge-request` actions. There is no GitLab entity-page tab:
+the community GitLab plugin does not support this app's frontend system.
+
+1. **Create an OAuth application** on GitLab (User Settings → Applications, or
+   Admin → Applications):
+   - Redirect URI: `http://localhost:7007/api/auth/gitlab/handler/frame`
+   - Confidential: yes
+   - Scopes: `read_user`, `read_api`, `read_repository`, `write_repository`,
+     `api`
+   - Copy the **Application ID** and **Secret**.
+2. **Create a personal access token** (User Settings → Access tokens) with the
+   `api` scope. It is used by the catalog and the Scaffolder.
+3. **Export the credentials** next to the GitHub ones and restart:
+
+   ```sh
+   export AUTH_GITLAB_CLIENT_ID=<application id>
+   export AUTH_GITLAB_CLIENT_SECRET=<secret>
+   export GITLAB_TOKEN=<personal access token>
+   export GITLAB_BASIC_AUTH_USER=<nginx gate user>
+   export GITLAB_BASIC_AUTH_PASSWORD=<nginx gate password>
+   ```
+
+4. **Sign in with GitLab** on the starting page. The resolver matches your
+   GitLab username to a `User` entity name; `minar` is defined in
+   `examples/org.yaml`. Signing in requests the scopes above, because catalog
+   import and the Scaffolder act as the signed-in user.
+5. **Connect projects to components.** Register a project from its URL
+   (**Register Existing Component**, for example
+   `https://gitlab.khansoft.com.bd/minar/<project>`), or add a `catalog.locations`
+   `url` entry. Catalog import opens a merge request that adds
+   `catalog-info.yaml`.
+
+A self-hosted GitLab needs `apiBaseUrl` and `baseUrl` in
+`integrations.gitlab` (already set). To use another instance, change the host in
+`integrations.gitlab` and `auth.providers.gitlab.development.audience`.
+
+**nginx Basic-auth gate on `/oauth/`.** `gitlab.khansoft.com.bd` protects every
+`/oauth/` URL with HTTP Basic auth (realm "Khansoft GitLab"), while `/api/` is
+open. Without handling it, GitLab sign-in fails after you approve the login with
+`Authentication failed, Failed to obtain access token`, because the backend's
+token request gets nginx's 401. This app handles it in two parts:
+
+- The browser asks for the gate login once when the sign-in popup opens
+  `/oauth/authorize`. Enter the same credentials.
+- The backend sends `GITLAB_BASIC_AUTH_USER` / `GITLAB_BASIC_AUTH_PASSWORD` on
+  the token request. This is why GitLab uses the local provider in
+  `packages/backend/src/modules/gitlabAuth.ts` (a copy of the stock provider with
+  that header) instead of `@backstage/plugin-auth-backend-module-gitlab-provider`.
+
+Leave both variables empty if your GitLab has no such gate. If GitLab itself
+answers `invalid_client`, nginx is forwarding the gate's `Authorization` header
+to GitLab; have the admin add `proxy_set_header Authorization "";` to the
+`/oauth/token` location, or exempt `/oauth/token` and `/oauth/userinfo` from
+`auth_basic` and drop the two variables.
 
 ## Mock Kubernetes
 

@@ -37,6 +37,7 @@ backend.add(import('./modules/gitlabAuth'));
 
 // catalog plugin
 backend.add(import('@backstage/plugin-catalog-backend'));
+backend.add(import('./modules/githubRepositoryProvider'));
 backend.add(
   import('@backstage/plugin-catalog-backend-module-scaffolder-entity-model'),
 );

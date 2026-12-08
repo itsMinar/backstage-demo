@@ -216,6 +216,13 @@ scaffolder:
   # see https://backstage.io/docs/features/software-templates/configuration for software template options
 
 catalog:
+  providers:
+    githubRepos:
+      # Repositories visible to GITHUB_TOKEN (including forks and archived repos)
+      # are periodically imported. Existing catalog-info.yaml files take
+      # precedence; repositories without one get a generated Component entity.
+      ownerEntityRef: user:default/itsminar
+      refreshIntervalMinutes: 10
   import:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration

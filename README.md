@@ -65,7 +65,15 @@ works until you provide your own credentials:
    Existing Component** and the GitHub tabs act as the signed-in user (for
    example to open the `catalog-info.yaml` pull request). If you signed in
    before this was added, sign out and sign in again.
-5. **Connect repositories to components.** Register a component from GitHub
+5. **Repository discovery:** the backend lists all repositories visible to
+   `GITHUB_TOKEN` (owner, collaborator and organization-member access), including
+   private repositories, forks and archived repositories. It refreshes every
+   10 minutes. Repositories with a `catalog-info.yaml` are imported through that
+   descriptor; repositories without one get a generated Component with a
+   `github.com/project-slug` annotation. The generated Component owner defaults
+   to `user:default/itsminar`; change `catalog.providers.githubRepos.ownerEntityRef`
+   in `app-config.yaml` if you want another owner.
+6. **Connect repositories manually if needed.** Register a component from GitHub
    (**Register Existing Component**, or a `catalog.locations` `url` entry).
    Components registered from a GitHub URL get a source location automatically.
    For components defined elsewhere, such as `examples/entities.yaml`, add:
@@ -80,7 +88,7 @@ works until you provide your own credentials:
    The **GitHub Actions** and **GitHub Issues** tabs then appear on that
    component. Signing in with GitHub also authorizes them.
 
-6. **Scaffolder:** the **Example Node.js Template** publishes to GitHub with
+7. **Scaffolder:** the **Example Node.js Template** publishes to GitHub with
    `GITHUB_TOKEN`. Its repository picker allows `github.com` only (see
    `allowedHosts` in `examples/template/template.yaml`).
 

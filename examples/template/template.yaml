@@ -85,3 +85,46 @@ spec:
       - title: Open in catalog
         icon: catalog
         entityRef: ${{ steps['register'].output.entityRef }}
+---
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: local-nodejs-template
+  title: Local Node.js Starter
+  description: Generate a sample Node.js service without external credentials
+spec:
+  owner: user:default/guest
+  type: service
+  parameters:
+    - title: Component details
+      required:
+        - name
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Unique name of the component
+          ui:field: EntityNamePicker
+          ui:autofocus: true
+  steps:
+    - id: fetch-base
+      name: Generate project files
+      action: fetch:template
+      input:
+        url: ./content
+        values:
+          name: ${{ parameters.name }}
+    - id: notify
+      name: Send completion notification
+      action: notification:send
+      input:
+        recipients: entity
+        entityRefs:
+          - user:default/guest
+        title: 'Local template executed'
+        info: 'Your Node.js starter was generated in the Scaffolder task workspace.'
+        severity: normal
+  output:
+    text:
+      - title: Project generated
+        content: The starter files were generated in the Scaffolder task workspace.

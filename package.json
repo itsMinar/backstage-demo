@@ -7,6 +7,8 @@
   },
   "scripts": {
     "start": "backstage-cli repo start",
+    "mock": "node mock/index.mjs",
+    "start:mock": "node mock/index.mjs --start",
     "build:backend": "yarn workspace backend build",
     "build:all": "backstage-cli repo build --all",
     "build-image": "yarn workspace backend build-image",

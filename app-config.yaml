@@ -17,8 +17,8 @@ app:
     # Visit tracking records which pages users navigate to and is disabled by default.
     # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
     # Visit data is stored via UserSettings storage if available, otherwise browser localStorage.
-    # - api:home/visits: true
-    # - app-root-element:home/visit-listener: true
+    - api:home/visits: true
+    - app-root-element:home/visit-listener: true
     - home-page-widget:home/toolkit:
         config:
           tools:
@@ -68,7 +68,7 @@ app:
               row: 2
               width: 4
               height: 4
-            - component: HomePageRandomJoke
+            - component: ProgrammingJoke
               column: 8
               row: 2
               width: 4
@@ -136,10 +136,17 @@ integrations:
       # This is a Personal Access Token or PAT from GitHub. You can find out how to generate this token, and more information
       # about setting up the GitHub integration here: https://backstage.io/docs/integrations/github/locations#configuration
       token: ${GITHUB_TOKEN}
-    ### Example for how to add your GitHub Enterprise instance using the API:
+    # Mock GitHub Enterprise server (see mock/github.mjs). Remove this entry, or
+    # replace it with your own GitHub Enterprise host, once real data is wired in:
     # - host: ghe.example.net
     #   apiBaseUrl: https://ghe.example.net/api/v3
     #   token: ${GHE_TOKEN}
+    # The GitHub plugins match integrations by hostname only (no port), so the
+    # mock is registered as `localhost`; apiBaseUrl carries the real mock port.
+    - host: localhost
+      apiBaseUrl: http://localhost:7009/api/v3
+      rawBaseUrl: http://localhost:7009/raw
+      token: mock-github-token
 
 proxy:
   ### Example for how to add a proxy endpoint for the frontend.
@@ -156,7 +163,7 @@ proxy:
 techdocs:
   builder: 'local' # Alternatives - 'external'
   generator:
-    runIn: 'docker' # Alternatives - 'local'
+    runIn: 'local' # Requires mkdocs with mkdocs-techdocs-core on PATH. Alternative - 'docker'
   publisher:
     type: 'local' # Alternatives - 'googleGcs' or 'awsS3'. Read documentation for using alternatives.
 
@@ -165,6 +172,17 @@ auth:
   providers:
     # See https://backstage.io/docs/auth/guest/provider
     guest: {}
+    # GitHub OAuth. Defaults point at the mock GitHub server (see mock/github.mjs).
+    # For real GitHub, set AUTH_GITHUB_CLIENT_ID and AUTH_GITHUB_CLIENT_SECRET and
+    # remove the enterpriseInstanceUrl line (keep it only for GitHub Enterprise).
+    github:
+      development:
+        clientId: ${AUTH_GITHUB_CLIENT_ID:-mock-client-id}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET:-mock-client-secret}
+        enterpriseInstanceUrl: ${AUTH_GITHUB_ENTERPRISE_URL:-http://localhost:7009}
+        signIn:
+          resolvers:
+            - resolver: usernameMatchingUserEntityName
   # see https://backstage.io/docs/ai/mcp-actions#client-id-metadata-documents
   # to learn more about client id metadata documents
   clientIdMetadataDocuments:
@@ -204,6 +222,11 @@ catalog:
       rules:
         - allow: [User, Group]
 
+    # Component registered from the mock GitHub server (run `yarn mock`)
+    # Matched to the `localhost` integration; the reader uses its apiBaseUrl (port 7009)
+    - type: url
+      target: http://localhost/acme/mock-service/blob/main/catalog-info.yaml
+
     ## Uncomment these lines to add more example data
     # - type: url
     #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/all.yaml
@@ -216,6 +239,17 @@ catalog:
 
 kubernetes:
   # see https://backstage.io/docs/features/kubernetes/configuration for kubernetes configuration options
+  # Defaults point at the mock Kubernetes API (see mock/kubernetes.mjs).
+  # Set the K8S_* environment variables to use a real cluster instead.
+  serviceLocatorMethod:
+    type: 'multiTenant'
+  clusterLocatorMethods:
+    - type: 'config'
+      clusters:
+        - name: ${K8S_CLUSTER_NAME:-mock-cluster}
+          url: ${K8S_API_URL:-http://localhost:7008}
+          authProvider: 'serviceAccount'
+          serviceAccountToken: ${K8S_SERVICE_ACCOUNT_TOKEN:-mock-token}
 
 # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
 permission:

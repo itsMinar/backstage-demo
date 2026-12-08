@@ -12,6 +12,11 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: example-website
+  annotations:
+    backstage.io/techdocs-ref: 'dir:.'
+    backstage.io/kubernetes-id: example-website
+    github.com/project-slug: acme/example-website
+    backstage.io/source-location: url:http://localhost/acme/example-website/tree/main/
 spec:
   type: website
   lifecycle: experimental

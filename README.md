@@ -61,6 +61,10 @@ works until you provide your own credentials:
    `usernameMatchingUserEntityName` resolver: your GitHub username must match
    the name of a `User` entity. `ranimbhai` is defined in
    `examples/org.yaml`; add one entry per person who should be able to sign in.
+   Signing in requests the `repo` and `read:org` scopes, because **Register
+   Existing Component** and the GitHub tabs act as the signed-in user (for
+   example to open the `catalog-info.yaml` pull request). If you signed in
+   before this was added, sign out and sign in again.
 5. **Connect repositories to components.** Register a component from GitHub
    (**Register Existing Component**, or a `catalog.locations` `url` entry).
    Components registered from a GitHub URL get a source location automatically.

@@ -1,15 +1,40 @@
+import { GithubAuth } from '@backstage/core-app-api';
+import { SignInPage } from '@backstage/core-components';
 import {
   ApiBlueprint,
   bitbucketAuthApiRef,
-  configApiRef,
+  coreApis,
   createFrontendModule,
   githubAuthApiRef,
   gitlabAuthApiRef,
   microsoftAuthApiRef,
 } from '@backstage/frontend-plugin-api';
 import { ScmAuth, scmAuthApiRef } from '@backstage/integration-react';
-import { SignInPage } from '@backstage/core-components';
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
+
+// The built-in GitHub auth only requests `read:user`. Catalog import and the
+// GitHub plugins act as the signed-in user and need `repo` (for example to
+// open the catalog-info.yaml pull request), so request it at sign-in.
+const githubAuth = ApiBlueprint.make({
+  name: 'github-auth',
+  params: defineParams =>
+    defineParams({
+      api: githubAuthApiRef,
+      deps: {
+        discoveryApi: coreApis.discovery,
+        oauthRequestApi: coreApis.internal.oauthRequest,
+        configApi: coreApis.config,
+      },
+      factory: ({ discoveryApi, oauthRequestApi, configApi }) =>
+        GithubAuth.create({
+          configApi,
+          discoveryApi,
+          oauthRequestApi,
+          defaultScopes: ['read:user', 'repo', 'read:org'],
+          environment: configApi.getOptionalString('auth.environment'),
+        }),
+    }),
+});
 
 const signInPage = SignInPageBlueprint.make({
   params: {
@@ -40,7 +65,7 @@ const scmAuth = ApiBlueprint.make({
     defineParams({
       api: scmAuthApiRef,
       deps: {
-        config: configApiRef,
+        config: coreApis.config,
         github: githubAuthApiRef,
         gitlab: gitlabAuthApiRef,
         azure: microsoftAuthApiRef,
@@ -66,5 +91,5 @@ const scmAuth = ApiBlueprint.make({
 
 export const githubModule = createFrontendModule({
   pluginId: 'app',
-  extensions: [scmAuth, signInPage],
+  extensions: [githubAuth, scmAuth, signInPage],
 });

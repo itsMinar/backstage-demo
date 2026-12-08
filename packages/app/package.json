@@ -17,6 +17,7 @@
     "@backstage-community/plugin-github-actions": "^1.7.0",
     "@backstage-community/plugin-github-issues": "^1.7.0",
     "@backstage/cli": "^0.36.8",
+    "@backstage/core-app-api": "^1.20.8",
     "@backstage/core-components": "^0.18.16",
     "@backstage/core-plugin-api": "^1.13.0",
     "@backstage/frontend-defaults": "^0.5.8",

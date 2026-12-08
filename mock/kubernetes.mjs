@@ -1,7 +1,7 @@
 import http from 'node:http';
 
 const NAMESPACE = 'default';
-const SERVICES = ['example-website', 'mock-service'];
+const SERVICES = ['example-website'];
 const CREATED = '2026-12-01T09:00:00Z';
 
 function meta(name, service, extra = {}) {

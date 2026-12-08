@@ -7,15 +7,12 @@ metadata:
 spec:
   memberOf: [guests]
 ---
-# User matching the login returned by the mock GitHub server, so GitHub sign-in resolves
+# GitHub sign-in matches the GitHub username to the name of a User entity
 apiVersion: backstage.io/v1alpha1
 kind: User
 metadata:
-  name: mock-user
+  name: ranimbhai
 spec:
-  profile:
-    displayName: Mock User
-    email: mock-user@example.com
   memberOf: [guests]
 ---
 # https://backstage.io/docs/features/software-catalog/descriptor-format#kind-group

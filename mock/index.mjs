@@ -1,8 +1,7 @@
 import { spawn } from 'node:child_process';
-import { startGithubMock } from './github.mjs';
 import { startKubernetesMock } from './kubernetes.mjs';
 
-const servers = [startKubernetesMock(), startGithubMock()];
+const servers = [startKubernetesMock()];
 
 if (process.argv.includes('--start')) {
   const app = spawn('yarn', ['start'], { stdio: 'inherit' });

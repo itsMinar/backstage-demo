@@ -33,7 +33,7 @@ const signInPage = SignInPageBlueprint.make({
 
 // The default ScmAuth only handles github.com. This registers the GitHub auth
 // provider for every host in `integrations.github` as well, which is required
-// for GitHub Enterprise and for the mock GitHub server.
+// for GitHub Enterprise hosts.
 const scmAuth = ApiBlueprint.make({
   name: 'scm-auth',
   params: defineParams =>

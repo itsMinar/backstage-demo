@@ -136,17 +136,10 @@ integrations:
       # This is a Personal Access Token or PAT from GitHub. You can find out how to generate this token, and more information
       # about setting up the GitHub integration here: https://backstage.io/docs/integrations/github/locations#configuration
       token: ${GITHUB_TOKEN}
-    # Mock GitHub Enterprise server (see mock/github.mjs). Remove this entry, or
-    # replace it with your own GitHub Enterprise host, once real data is wired in:
+    ### Example for how to add your GitHub Enterprise instance using the API:
     # - host: ghe.example.net
     #   apiBaseUrl: https://ghe.example.net/api/v3
     #   token: ${GHE_TOKEN}
-    # The GitHub plugins match integrations by hostname only (no port), so the
-    # mock is registered as `localhost`; apiBaseUrl carries the real mock port.
-    - host: localhost
-      apiBaseUrl: http://localhost:7009/api/v3
-      rawBaseUrl: http://localhost:7009/raw
-      token: mock-github-token
 
 proxy:
   ### Example for how to add a proxy endpoint for the frontend.
@@ -172,14 +165,14 @@ auth:
   providers:
     # See https://backstage.io/docs/auth/guest/provider
     guest: {}
-    # GitHub OAuth. Defaults point at the mock GitHub server (see mock/github.mjs).
-    # For real GitHub, set AUTH_GITHUB_CLIENT_ID and AUTH_GITHUB_CLIENT_SECRET and
-    # remove the enterpriseInstanceUrl line (keep it only for GitHub Enterprise).
+    # GitHub OAuth, used for the GitHub sign-in option and the GitHub plugins.
+    # Create an OAuth App on GitHub and export AUTH_GITHUB_CLIENT_ID and
+    # AUTH_GITHUB_CLIENT_SECRET (see README). For GitHub Enterprise, also add
+    # `enterpriseInstanceUrl: https://ghe.example.net` below.
     github:
       development:
-        clientId: ${AUTH_GITHUB_CLIENT_ID:-mock-client-id}
-        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET:-mock-client-secret}
-        enterpriseInstanceUrl: ${AUTH_GITHUB_ENTERPRISE_URL:-http://localhost:7009}
+        clientId: ${AUTH_GITHUB_CLIENT_ID}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
         signIn:
           resolvers:
             - resolver: usernameMatchingUserEntityName
@@ -221,11 +214,6 @@ catalog:
       target: ../../examples/org.yaml
       rules:
         - allow: [User, Group]
-
-    # Component registered from the mock GitHub server (run `yarn mock`)
-    # Matched to the `localhost` integration; the reader uses its apiBaseUrl (port 7009)
-    - type: url
-      target: http://localhost/acme/mock-service/blob/main/catalog-info.yaml
 
     ## Uncomment these lines to add more example data
     # - type: url

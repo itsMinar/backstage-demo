@@ -59,7 +59,7 @@ works until you provide your own credentials:
 
 4. **Sign in with GitHub** on the starting page. Sign-in uses the
    `usernameMatchingUserEntityName` resolver: your GitHub username must match
-   the name of a `User` entity. `ranimbhai` is defined in
+   the name of a `User` entity. `itsMinar` is defined in
    `examples/org.yaml`; add one entry per person who should be able to sign in.
    Signing in requests the `repo` and `read:org` scopes, because **Register
    Existing Component** and the GitHub tabs act as the signed-in user (for

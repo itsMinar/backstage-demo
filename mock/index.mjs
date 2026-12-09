@@ -1,10 +1,22 @@
 import { spawn } from 'node:child_process';
+import { startAwsMock } from './aws.mjs';
 import { startKubernetesMock } from './kubernetes.mjs';
 
-const servers = [startKubernetesMock()];
+const servers = [startKubernetesMock(), startAwsMock()];
 
 if (process.argv.includes('--start')) {
-  const app = spawn('yarn', ['start'], { stdio: 'inherit' });
+  // Point every AWS SDK client in the backend at the local AWS mock and give
+  // it credentials to sign requests with. Override any of these to target a
+  // real AWS account instead.
+  const env = {
+    ...process.env,
+    AWS_ENDPOINT_URL: process.env.AWS_ENDPOINT_URL ?? 'http://localhost:7009',
+    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID ?? 'mock-access-key-id',
+    AWS_SECRET_ACCESS_KEY:
+      process.env.AWS_SECRET_ACCESS_KEY ?? 'mock-secret-access-key',
+    AWS_REGION: process.env.AWS_REGION ?? 'us-east-1',
+  };
+  const app = spawn('yarn', ['start'], { stdio: 'inherit', env });
   const stop = () => {
     servers.forEach(server => server.close());
     app.kill('SIGTERM');

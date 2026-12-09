@@ -66,6 +66,9 @@ backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
 // kubernetes plugin
 backend.add(import('@backstage/plugin-kubernetes-backend'));
 
+// amazon ecs plugin (served by the local AWS mock in mock/aws.mjs)
+backend.add(import('@aws/amazon-ecs-plugin-for-backstage-backend'));
+
 // user settings plugin
 backend.add(import('@backstage/plugin-user-settings-backend'));
 

@@ -269,6 +269,20 @@ kubernetes:
           authProvider: 'serviceAccount'
           serviceAccountToken: ${K8S_SERVICE_ACCOUNT_TOKEN:-mock-token}
 
+# Configuration for the AWS plugins (@aws/*-plugin-for-backstage).
+# The static keys below are dummies that only need to exist so the AWS SDK
+# signs requests without calling STS; the local mock in mock/aws.mjs does not
+# verify them. For real AWS set AWS_ACCOUNT_ID and real credentials (or
+# replace these with roleName entries), and unset AWS_ENDPOINT_URL.
+aws:
+  mainAccount:
+    accessKeyId: ${AWS_ACCESS_KEY_ID:-mock-access-key-id}
+    secretAccessKey: ${AWS_SECRET_ACCESS_KEY:-mock-secret-access-key}
+  accounts:
+    - accountId: ${AWS_ACCOUNT_ID:-123456789012}
+      accessKeyId: ${AWS_ACCESS_KEY_ID:-mock-access-key-id}
+      secretAccessKey: ${AWS_SECRET_ACCESS_KEY:-mock-secret-access-key}
+
 # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
 permission:
   # setting this to `false` will disable permissions

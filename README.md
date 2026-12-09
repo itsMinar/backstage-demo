@@ -28,6 +28,7 @@ The local demo includes:
 - Homepage visit tracking stored in local browser settings.
 - A random programming joke loaded from JokeAPI; the card displays a retry
   option if the service is unreachable.
+- An **Amazon ECS** tab for `example-website` backed by a local mock AWS API.
 
 ## Using GitHub
 
@@ -161,14 +162,18 @@ to GitLab; have the admin add `proxy_set_header Authorization "";` to the
 `/oauth/token` location, or exempt `/oauth/token` and `/oauth/userinfo` from
 `auth_basic` and drop the two variables.
 
-## Mock Kubernetes
+## Mock Kubernetes and AWS
 
-Kubernetes is preconfigured against a local mock API in [`mock/`](./mock), so
-the feature works without a cluster:
+Kubernetes and the Amazon ECS tab are preconfigured against local mock APIs in
+[`mock/`](./mock), so both features work without a cluster or AWS account:
 
 ```sh
-yarn mock         # start only the mock Kubernetes API (:7008)
-yarn start:mock   # start the mock API and `yarn start` together
+# start both mock APIs (:7008 Kubernetes, :7009 AWS ECS)
+yarn mock
+
+# start the mocks and `yarn start` together, pointing the backend's AWS SDK
+# at the mock with AWS_ENDPOINT_URL and dummy credentials
+yarn start:mock
 ```
 
 - **Kubernetes:** the `mock-cluster` cluster serves a deployment, pods, a
@@ -176,8 +181,16 @@ yarn start:mock   # start the mock API and `yarn start` together
   **Kubernetes** tab. Components are linked to workloads with the
   `backstage.io/kubernetes-id` annotation. The Kubernetes plugin itself
   (`@backstage/plugin-kubernetes` and its backend) was already installed.
+- **Amazon ECS:** the mock serves a Fargate cluster (`mock-cluster`) with one
+  service (`example-website-service`) and two running tasks for the
+  `example-website` component. Open its **Amazon ECS** tab. Components are
+  linked to services with the `aws.amazon.com/amazon-ecs-service-arn`
+  annotation (see `examples/entities.yaml`). The tab comes from
+  `@aws/amazon-ecs-plugin-for-backstage` (plus its backend), which is still a
+  legacy-system plugin and is bridged into the new frontend system by
+  `packages/app/src/modules/amazon-ecs`.
 
-### Switching to a real cluster
+### Switching to a real cluster or AWS account
 
 - **Kubernetes:** set `K8S_API_URL`, `K8S_SERVICE_ACCOUNT_TOKEN` and optionally
   `K8S_CLUSTER_NAME` before starting the backend. Set `skipTLSVerify: true` on
@@ -185,5 +198,11 @@ yarn start:mock   # start the mock API and `yarn start` together
   certificate. Annotate real components with `backstage.io/kubernetes-id` (and
   optionally `backstage.io/kubernetes-namespace`), then stop using the mock
   server.
+- **AWS:** skip `start:mock` (or unset `AWS_ENDPOINT_URL`), set
+  `AWS_ACCOUNT_ID` and real credentials — either `AWS_ACCESS_KEY_ID` /
+  `AWS_SECRET_ACCESS_KEY`, or replace the static keys in the `aws.accounts`
+  section of `app-config.yaml` with an IAM role via `roleName` — and annotate
+  components with their ECS service ARN, or with
+  `aws.amazon.com/amazon-ecs-service-tags` for tag-based discovery.
 
 The **Local Node.js Starter** template needs no credentials.

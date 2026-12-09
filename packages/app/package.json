@@ -14,10 +14,12 @@
     "lint": "backstage-cli package lint"
   },
   "dependencies": {
+    "@aws/amazon-ecs-plugin-for-backstage": "^0.7.0",
     "@backstage-community/plugin-github-actions": "^1.7.0",
     "@backstage-community/plugin-github-issues": "^1.7.0",
     "@backstage/cli": "^0.36.8",
     "@backstage/core-app-api": "^1.20.8",
+    "@backstage/core-compat-api": "^0.6.0",
     "@backstage/core-components": "^0.18.16",
     "@backstage/core-plugin-api": "^1.13.0",
     "@backstage/frontend-defaults": "^0.5.8",
@@ -31,6 +33,7 @@
     "@backstage/plugin-catalog": "^2.1.0",
     "@backstage/plugin-catalog-graph": "^0.6.10",
     "@backstage/plugin-catalog-import": "^0.13.20",
+    "@backstage/plugin-catalog-react": "^4.0.0",
     "@backstage/plugin-home": "^0.9.12",
     "@backstage/plugin-home-react": "^0.1.44",
     "@backstage/plugin-kubernetes": "^0.12.25",

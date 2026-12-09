@@ -48,7 +48,7 @@ works until you provide your own credentials:
    publish workflow files). It is used by the catalog and the Scaffolder.
 3. **Export the credentials** in the shell that runs the app. The easiest way is
    to copy [`.env.example`](./.env.example) (it lists every variable for GitHub,
-   GitLab, Kubernetes and production), fill it in, and load it:
+   GitLab, Kubernetes, AWS and production), fill it in, and load it:
 
    ```sh
    cp .env.example .env   # then edit .env

@@ -1,0 +1,1 @@
+export { teamManagementModule } from './teamsModule';

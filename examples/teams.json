@@ -1,0 +1,41 @@
+{
+  "users": [
+    {
+      "name": "guest",
+      "namespace": "default",
+      "displayName": "Guest"
+    },
+    {
+      "name": "guest",
+      "namespace": "development",
+      "displayName": "Guest"
+    },
+    {
+      "name": "minar",
+      "namespace": "default",
+      "displayName": "Minar Munshi"
+    },
+    {
+      "name": "itsMinar",
+      "namespace": "default",
+      "displayName": "ItsMinar"
+    }
+  ],
+  "teams": [
+    {
+      "name": "guests",
+      "description": "Default demo users",
+      "members": [
+        "user:default/guest",
+        "user:development/guest",
+        "user:default/minar",
+        "user:default/itsMinar"
+      ]
+    },
+    {
+      "name": "developers",
+      "description": "Developers with catalog-create and scaffolder permissions",
+      "members": []
+    }
+  ]
+}

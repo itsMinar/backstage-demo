@@ -32,6 +32,26 @@ The local demo includes:
   entity tab for components annotated with a Jira project key.
 - An **Amazon ECS** tab for `example-website` backed by a local mock AWS API.
 
+## Access control and teams
+
+The permission backend uses the RBAC plugin instead of the previous allow-all
+policy. `user:default/itsMinar` is the configured superuser and RBAC
+administrator. All signed-in users get the read-only Viewer baseline; members
+of `group:default/developers` additionally get catalog-create and Scaffolder
+task permissions, as defined in [`rbac-policies.csv`](./rbac-policies.csv).
+
+Open **RBAC** in the sidebar to inspect roles, permissions, and access
+decisions. CSV-defined roles are configuration-managed; edit the CSV and
+restart to change their permissions. RBAC UI changes are stored in the local
+file-backed SQLite databases under `.backstage/` (git-ignored).
+
+Open **Team Management** in the sidebar to create teams and change membership.
+Only `user:default/itsMinar` can make changes. The page updates
+[`examples/teams.json`](./examples/teams.json), and the catalog provider
+refreshes User and Group entities immediately. The built-in `guests` and
+`developers` teams cannot be deleted. Add users to `developers` to grant the
+Developer role; other teams can be used as owners and for future role bindings.
+
 ## Jira dashboard
 
 The local demo uses a Jira mock API, so no Jira account or credentials are
@@ -93,7 +113,8 @@ works until you provide your own credentials:
 4. **Sign in with GitHub** on the starting page. Sign-in uses the
    `usernameMatchingUserEntityName` resolver: your GitHub username must match
    the name of a `User` entity. `itsMinar` is defined in
-   `examples/org.yaml`; add one entry per person who should be able to sign in.
+   `examples/teams.json`; add one user record per person who should be able to
+   sign in.
    Signing in requests the `repo` and `read:org` scopes, because **Register
    Existing Component** and the GitHub tabs act as the signed-in user (for
    example to open the `catalog-info.yaml` pull request). If you signed in
@@ -163,7 +184,7 @@ the community GitLab plugin does not support this app's frontend system.
 
 4. **Sign in with GitLab** on the starting page. The resolver matches your
    GitLab username to a `User` entity name; `minar` is defined in
-   `examples/org.yaml`. Signing in requests the scopes above, because catalog
+   `examples/teams.json`. Signing in requests the scopes above, because catalog
    import and the Scaffolder act as the signed-in user.
 5. **Connect projects to components.** Register a project from its URL
    (**Register Existing Component**, for example

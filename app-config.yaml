@@ -140,7 +140,8 @@ backend:
   # The production database configuration is stored in app-config.production.yaml
   database:
     client: better-sqlite3
-    connection: ':memory:'
+    connection:
+      directory: ${BACKSTAGE_DATABASE_DIRECTORY:-../../.backstage}
   # see https://backstage.io/docs/ai/mcp-actions#actions-configuration for more details
   actions:
     pluginSources:
@@ -270,12 +271,6 @@ catalog:
       rules:
         - allow: [Template]
 
-    # Local example organizational data
-    - type: file
-      target: ../../examples/org.yaml
-      rules:
-        - allow: [User, Group]
-
     ## Uncomment these lines to add more example data
     # - type: url
     #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/all.yaml
@@ -316,8 +311,26 @@ aws:
 
 # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
 permission:
-  # setting this to `false` will disable permissions
   enabled: true
+  rbac:
+    # This identity can administer roles and has full access to the demo app.
+    admin:
+      users:
+        - name: user:default/itsminar
+      superUsers:
+        - name: user:default/itsminar
+    pluginsWithPermission: [catalog, scaffolder, permission]
+    policies-csv-file: ../../rbac-policies.csv
+    defaultPermissions:
+      defaultRole: role:default/viewer
+      basicPermissions:
+        - permission: catalog.entity.read
+          action: read
+        - permission: catalog-entity
+          action: read
+
+teamManagement:
+  storePath: ../../examples/teams.json
 
 # see https://backstage.io/docs/ai/mcp-actions for more details
 mcpActions:

@@ -4,6 +4,7 @@ import { amazonEcsPluginCompat } from './modules/amazon-ecs';
 import { navModule } from './modules/nav';
 import { homeModule } from './modules/home';
 import { authModule } from './modules/auth';
+import jiraDashboardPlugin from '@axis-backstage/plugin-jira-dashboard/alpha';
 
 export default createApp({
   features: [
@@ -11,6 +12,7 @@ export default createApp({
     navModule,
     homeModule,
     authModule,
+    jiraDashboardPlugin,
     amazonEcsPluginCompat,
   ],
 });

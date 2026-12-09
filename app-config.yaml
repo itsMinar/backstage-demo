@@ -48,6 +48,20 @@ app:
               timeZone: Europe/Stockholm
             - label: TYO
               timeZone: Asia/Tokyo
+    - entity-content:jira-dashboard/entity:
+        config:
+          path: /jira-dashboard
+          title: Jira Dashboard
+    - home-page-widget:jira-dashboard/user-issues:
+        config:
+          title: My Jira Issues Across Projects
+          maxResults: 100
+          filterName: All my issues
+          tableOptions:
+            toolbar: true
+            search: true
+            paging: true
+            pageSize: 10
     - page:home:
         config:
           # path: /
@@ -93,6 +107,11 @@ app:
               row: 9
               width: 4
               height: 4
+            - component: JiraUserIssuesViewCard
+              column: 0
+              row: 14
+              width: 12
+              height: 8
 
 organization:
   name: My Company
@@ -167,6 +186,18 @@ techdocs:
     runIn: 'local' # Requires mkdocs with mkdocs-techdocs-core on PATH. Alternative - 'docker'
   publisher:
     type: 'local' # Alternatives - 'googleGcs' or 'awsS3'. Read documentation for using alternatives.
+
+jiraDashboard:
+  # Defaults point at the local Jira mock started by `yarn start:mock`.
+  # Override these values in .env to connect to a real Jira Cloud site.
+  token: ${JIRA_TOKEN:-Bearer mock-jira-token}
+  baseUrl: ${JIRA_BASE_URL:-http://localhost:7010/rest/api/3/}
+  useApiV3: true
+  cacheTtl: 5m
+  defaultFilters:
+    - name: All my issues
+      shortName: ALL
+      query: assignee is not EMPTY ORDER BY updated DESC. Read documentation for using alternatives.
 
 auth:
   # see https://backstage.io/docs/auth/ to learn about auth providers

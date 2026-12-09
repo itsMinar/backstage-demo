@@ -7,6 +7,15 @@ metadata:
 spec:
   memberOf: [guests]
 ---
+# The guest auth provider signs users in as user:development/guest.
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: guest
+  namespace: development
+spec:
+  memberOf: [group:default/guests]
+---
 # GitLab sign-in matches the GitLab username to the name of a User entity
 apiVersion: backstage.io/v1alpha1
 kind: User

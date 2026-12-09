@@ -28,7 +28,39 @@ The local demo includes:
 - Homepage visit tracking stored in local browser settings.
 - A random programming joke loaded from JokeAPI; the card displays a retry
   option if the service is unreachable.
+- A Jira dashboard with a homepage view of open issues across projects and an
+  entity tab for components annotated with a Jira project key.
 - An **Amazon ECS** tab for `example-website` backed by a local mock AWS API.
+
+## Jira dashboard
+
+The local demo uses a Jira mock API, so no Jira account or credentials are
+needed. Start the mock services and Backstage together:
+
+```sh
+yarn start:mock
+```
+
+Open **Home** to see up to 100 issues assigned to the signed-in Backstage user,
+across projects and statuses. Search and paging are enabled. The
+`example-website` catalog entity also has a **Jira Dashboard** tab linked to the
+mock `WEB` project. The mock API listens on `http://localhost:7010`.
+
+To connect a real Jira Cloud site instead, set these in `.env` and restart with
+`source .env && yarn start`:
+
+```sh
+export JIRA_BASE_URL=https://your-site.atlassian.net/rest/api/3/
+export JIRA_TOKEN="Basic <base64 of your Atlassian email:API token>"
+```
+
+The token is sent by the backend only. Create an Atlassian API token with Jira
+issue read access. The dashboard lists issues visible to that token; the
+home-page query narrows them to issues assigned to the current Backstage user
+across projects and statuses. To map that user in Jira Cloud, add their Jira email to the
+Backstage User entity's `spec.profile.email`. To show a Jira Dashboard tab on
+another catalog entity, add `jira.com/project-key: <PROJECT_KEY>` to its
+annotations.
 
 ## Using GitHub
 
